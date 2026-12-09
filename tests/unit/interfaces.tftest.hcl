@@ -292,3 +292,107 @@ run "both_identity_types_rejected" {
 
   expect_failures = [var.managed_identities]
 }
+
+run "invalid_app_insights_id" {
+  command = plan
+
+  variables {
+    app_insights_id = "not-an-id"
+  }
+
+  expect_failures = [var.app_insights_id]
+}
+
+run "api_key_without_app_insights_id" {
+  command = plan
+
+  variables {
+    app_insights_api_key_enable = true
+  }
+
+  expect_failures = [var.app_insights_api_key_enable]
+}
+
+run "invalid_read_permission" {
+  command = plan
+
+  variables {
+    read_permissions = ["api", "write"]
+  }
+
+  expect_failures = [var.read_permissions]
+}
+
+run "invalid_role_assignment_principal_id" {
+  command = plan
+
+  variables {
+    role_assignments = {
+      bad = {
+        role_definition_id_or_name = "Reader"
+        principal_id               = "not-a-uuid"
+      }
+    }
+  }
+
+  expect_failures = [var.role_assignments]
+}
+
+run "invalid_diagnostic_setting_workspace_id" {
+  command = plan
+
+  variables {
+    diagnostic_settings = {
+      bad = {
+        workspace_resource_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-core-dev/providers/Microsoft.Storage/storageAccounts/stcoredev"
+      }
+    }
+  }
+
+  expect_failures = [var.diagnostic_settings]
+}
+
+run "invalid_private_endpoint_subnet_id" {
+  command = plan
+
+  variables {
+    sku_tier = "Standard"
+    sku_size = "Standard"
+    private_endpoints = {
+      pe1 = {
+        subnet_resource_id = "subnet-1"
+      }
+    }
+  }
+
+  expect_failures = [var.private_endpoints]
+}
+
+run "invalid_private_dns_zone_id" {
+  command = plan
+
+  variables {
+    sku_tier = "Standard"
+    sku_size = "Standard"
+    private_endpoints = {
+      pe1 = {
+        subnet_resource_id            = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-core-dev/providers/Microsoft.Network/virtualNetworks/vnet-core-dev/subnets/sub3"
+        private_dns_zone_resource_ids = ["privatelink.azurestaticapps.net"]
+      }
+    }
+  }
+
+  expect_failures = [var.private_endpoints]
+}
+
+run "invalid_user_assigned_identity_id" {
+  command = plan
+
+  variables {
+    managed_identities = {
+      user_assigned_resource_ids = ["id-core-dev"]
+    }
+  }
+
+  expect_failures = [var.managed_identities]
+}

@@ -164,14 +164,24 @@ variable "basic_auth" {
 variable "app_insights_id" {
   type        = string
   default     = null
-  description = "ID of the existing Application Insights resource to use"
+  description = "ID of the existing Application Insights resource to use. Required when `app_insights_api_key_enable` is true."
+
+  validation {
+    condition     = var.app_insights_id == null || can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.Insights/components/[^/]+$", var.app_insights_id))
+    error_message = "app_insights_id must be an Application Insights resource ID (/subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Insights/components/<name>)."
+  }
 }
 
 variable "read_permissions" {
   type        = list(string)
   default     = ["aggregate", "api", "draft", "extendqueries", "search"]
   nullable    = false
-  description = "Read permissions for telemetry"
+  description = "Read permissions of the Application Insights API key. Any of `agentconfig`, `aggregate`, `api`, `draft`, `extendqueries`, `search`."
+
+  validation {
+    condition     = alltrue([for p in var.read_permissions : contains(["agentconfig", "aggregate", "api", "draft", "extendqueries", "search"], p)])
+    error_message = "read_permissions may contain agentconfig, aggregate, api, draft, extendqueries and search only."
+  }
 }
 
 variable "app_insights_instrumentation_key" {
@@ -197,7 +207,12 @@ variable "application_insights_enabled" {
 variable "app_insights_api_key_enable" {
   type        = bool
   default     = false
-  description = "Enable creation of Application Insights API Key"
+  description = "Enable creation of Application Insights API Key. Needs `app_insights_id`."
+
+  validation {
+    condition     = !var.enable || !var.app_insights_api_key_enable || var.app_insights_id != null
+    error_message = "app_insights_api_key_enable = true needs app_insights_id."
+  }
 }
 
 ##-----------------------------------------------------------------------------
@@ -257,6 +272,11 @@ DESCRIPTION
     condition     = alltrue([for k, v in var.role_assignments : v.condition_version == null || v.condition_version == "2.0"])
     error_message = "role_assignments[*].condition_version must be 2.0."
   }
+
+  validation {
+    condition     = alltrue([for k, v in var.role_assignments : can(regex("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", v.principal_id))])
+    error_message = "role_assignments[*].principal_id must be an object ID (UUID)."
+  }
 }
 
 variable "diagnostic_settings" {
@@ -305,6 +325,15 @@ DESCRIPTION
     condition     = alltrue([for k, v in var.diagnostic_settings : alltrue([for g in v.log_groups : contains(["allLogs", "audit"], g)])])
     error_message = "diagnostic_settings[*].log_groups may contain allLogs and audit only."
   }
+
+  validation {
+    condition = alltrue([for k, v in var.diagnostic_settings :
+      (v.workspace_resource_id == null || can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.OperationalInsights/workspaces/[^/]+$", v.workspace_resource_id))) &&
+      (v.storage_account_resource_id == null || can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.Storage/storageAccounts/[^/]+$", v.storage_account_resource_id))) &&
+      (v.event_hub_authorization_rule_resource_id == null || can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.EventHub/namespaces/[^/]+/authorizationRules/[^/]+$", v.event_hub_authorization_rule_resource_id)))
+    ])
+    error_message = "diagnostic_settings[*]: workspace_resource_id, storage_account_resource_id and event_hub_authorization_rule_resource_id must be Log Analytics workspace, storage account and Event Hub namespace authorization rule resource IDs."
+  }
 }
 
 variable "private_endpoints" {
@@ -339,6 +368,14 @@ DESCRIPTION
     condition     = length(var.private_endpoints) == 0 || var.sku_tier == "Standard"
     error_message = "private_endpoints need sku_tier = Standard."
   }
+
+  validation {
+    condition = alltrue([for k, v in var.private_endpoints :
+      can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.Network/virtualNetworks/[^/]+/subnets/[^/]+$", v.subnet_resource_id)) &&
+      alltrue([for z in v.private_dns_zone_resource_ids : can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.Network/privateDnsZones/[^/]+$", z))])
+    ])
+    error_message = "private_endpoints[*].subnet_resource_id must be a subnet resource ID and private_dns_zone_resource_ids must be private DNS zone resource IDs."
+  }
 }
 
 variable "private_endpoints_manage_dns_zone_group" {
@@ -367,5 +404,10 @@ DESCRIPTION
   validation {
     condition     = !(var.managed_identities.system_assigned && length(var.managed_identities.user_assigned_resource_ids) > 0)
     error_message = "A Static Web App takes one identity type: set managed_identities.system_assigned or managed_identities.user_assigned_resource_ids, not both."
+  }
+
+  validation {
+    condition     = alltrue([for id in var.managed_identities.user_assigned_resource_ids : can(regex("(?i)^/subscriptions/[0-9a-f-]{36}/resourceGroups/[^/]+/providers/Microsoft.ManagedIdentity/userAssignedIdentities/[^/]+$", id))])
+    error_message = "managed_identities.user_assigned_resource_ids must be user assigned identity resource IDs."
   }
 }
