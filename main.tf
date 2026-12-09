@@ -31,7 +31,7 @@ resource "azurerm_static_web_app" "main" {
   app_settings = local.app_settings
 
   dynamic "identity" {
-    for_each = [var.identity]
+    for_each = local.identity == null ? [] : [local.identity]
     content {
       type         = identity.value.type
       identity_ids = identity.value.identity_ids

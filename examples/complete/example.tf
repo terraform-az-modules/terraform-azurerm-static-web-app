@@ -5,6 +5,20 @@ provider "azurerm" {
   features {}
 }
 
+data "azurerm_client_config" "current" {}
+
+##-----------------------------------------------------------------------------
+## Basic auth password for staging environments (never hard-coded)
+##-----------------------------------------------------------------------------
+resource "random_password" "basic_auth" {
+  length      = 24
+  special     = true
+  min_lower   = 1
+  min_upper   = 1
+  min_numeric = 1
+  min_special = 1
+}
+
 ##-----------------------------------------------------------------------------
 ## Resource Group
 ##-----------------------------------------------------------------------------
@@ -119,15 +133,11 @@ module "static-web-app" {
   preview_environments_enabled       = true
   configuration_file_changes_enabled = true
 
-  # VNet and Private Endpoint Integration
-  private_endpoint_subnet_id    = module.subnet-ep.subnet_ids["sub3"]
-  enable_private_endpoint       = true
-  private_dns_zone_ids          = [module.private-dns-zone.private_dns_zone_ids["custom_dns"]]
   public_network_access_enabled = false
 
   # Basic auth for non-production environments
   basic_auth = {
-    password     = "Str0ng-Pass@123"
+    password     = random_password.basic_auth.result
     environments = "StagingEnvironments"
   }
 
@@ -138,8 +148,36 @@ module "static-web-app" {
   app_insights_id                  = module.application-insights.app_insights_id
   app_insights_instrumentation_key = module.application-insights.instrumentation_key
   app_insights_connection_string   = module.application-insights.connection_string
+  app_insights_api_key_enable      = true
 
-  # Diagnostic Settings
-  enable_diagnostic          = true
-  log_analytics_workspace_id = module.log-analytics.workspace_id
+  # Standard interfaces. The legacy flags (enable_private_endpoint,
+  # enable_diagnostic, identity, ...) are deprecated.
+  managed_identities = {
+    system_assigned = true
+  }
+
+  private_endpoints = {
+    default = {
+      subnet_resource_id            = module.subnet-ep.subnet_ids["sub3"]
+      private_dns_zone_resource_ids = [module.private-dns-zone.private_dns_zone_ids["custom_dns"]]
+    }
+  }
+
+  diagnostic_settings = {
+    workspace = {
+      workspace_resource_id = module.log-analytics.workspace_id
+    }
+  }
+
+  role_assignments = {
+    reader = {
+      role_definition_id_or_name = "Reader"
+      principal_id               = data.azurerm_client_config.current.object_id
+    }
+  }
+
+  # The lock blocks deletion: remove it before tearing the example down.
+  lock = {
+    kind = "CanNotDelete"
+  }
 }

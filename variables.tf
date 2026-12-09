@@ -73,7 +73,8 @@ variable "deployment_mode" {
 
 variable "extra_tags" {
   type        = map(string)
-  default     = null
+  default     = {}
+  nullable    = false
   description = "Variable to pass extra tags."
 }
 
@@ -138,6 +139,7 @@ variable "configuration_file_changes_enabled" {
 variable "app_settings" {
   type        = map(string)
   default     = {}
+  nullable    = false
   description = "Application settings for the Static Web App. See https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/static_web_app#app_settings"
 }
 
@@ -147,45 +149,13 @@ variable "basic_auth" {
     environments = string
   })
   default     = null
+  sensitive   = true
   description = "Basic authentication block for the Static Web App. `environments` must be one of `AllEnvironments` or `StagingEnvironments`."
 
   validation {
     condition     = var.basic_auth == null || try(contains(["AllEnvironments", "StagingEnvironments"], var.basic_auth.environments), false)
     error_message = "When `basic_auth` is set, `environments` must be `AllEnvironments` or `StagingEnvironments`."
   }
-}
-
-variable "identity" {
-  type = object({
-    type         = string
-    identity_ids = list(string)
-  })
-  default = {
-    type         = "SystemAssigned"
-    identity_ids = []
-  }
-  description = "Map with identity block information."
-}
-
-#------------------------------------------------------------------------------
-## Private Endpoint and DNS Integration
-#------------------------------------------------------------------------------
-variable "enable_private_endpoint" {
-  type        = bool
-  default     = false
-  description = "Enable or disable private endpoint for the Static Web App."
-}
-
-variable "private_endpoint_subnet_id" {
-  type        = string
-  default     = null
-  description = "Subnet ID for private endpoint"
-}
-
-variable "private_dns_zone_ids" {
-  type        = list(string)
-  default     = []
-  description = "List of IDs of the private DNS Zones"
 }
 
 ##-----------------------------------------------------------------------------
@@ -200,18 +170,21 @@ variable "app_insights_id" {
 variable "read_permissions" {
   type        = list(string)
   default     = ["aggregate", "api", "draft", "extendqueries", "search"]
+  nullable    = false
   description = "Read permissions for telemetry"
 }
 
 variable "app_insights_instrumentation_key" {
   type        = string
   default     = null
+  sensitive   = true
   description = "Instrumentation key of Application Insights"
 }
 
 variable "app_insights_connection_string" {
   type        = string
   default     = null
+  sensitive   = true
   description = "Connection string of App Insights"
 }
 
@@ -228,34 +201,171 @@ variable "app_insights_api_key_enable" {
 }
 
 ##-----------------------------------------------------------------------------
-## Diagnostic Setting Variables
+## Standard interfaces (Azure module standard items 3 to 7)
 ##-----------------------------------------------------------------------------
-variable "enable_diagnostic" {
-  description = "Enable diagnostic settings for the Static Web App"
-  type        = bool
-  default     = false
-}
-
-variable "storage_account_id" {
-  description = "Storage Account ID for diagnostic logs (optional)"
-  type        = string
+variable "lock" {
+  type = object({
+    kind = string
+    name = optional(string, null)
+  })
   default     = null
+  description = <<DESCRIPTION
+Management lock on the Static Web App. Default `null` (no lock).
+
+- `kind` - (Required) `CanNotDelete` or `ReadOnly`.
+- `name` - (Optional) Lock name. Defaults to `lock-<kind>`.
+DESCRIPTION
+
+  validation {
+    condition     = var.lock == null || contains(["CanNotDelete", "ReadOnly"], try(var.lock.kind, ""))
+    error_message = "lock.kind must be CanNotDelete or ReadOnly."
+  }
 }
 
-variable "log_analytics_workspace_id" {
-  description = "Log Analytics Workspace ID for diagnostic logs"
-  type        = string
-  default     = null
+variable "role_assignments" {
+  type = map(object({
+    role_definition_id_or_name             = string
+    principal_id                           = string
+    description                            = optional(string, null)
+    skip_service_principal_aad_check       = optional(bool, false)
+    condition                              = optional(string, null)
+    condition_version                      = optional(string, null)
+    delegated_managed_identity_resource_id = optional(string, null)
+    principal_type                         = optional(string, null)
+  }))
+  default     = {}
+  nullable    = false
+  description = <<DESCRIPTION
+Azure RBAC role assignments on the Static Web App, keyed by any static name.
+
+- `role_definition_id_or_name` - (Required) Role definition ID (`/providers/Microsoft.Authorization/roleDefinitions/...`) or built-in role name, e.g. `Reader`.
+- `principal_id` - (Required) Object ID of the user, group or service principal.
+- `description` - (Optional) Description of the assignment.
+- `skip_service_principal_aad_check` - (Optional) Skip the Entra ID check for a new service principal. Default `false`.
+- `condition` - (Optional) ABAC condition.
+- `condition_version` - (Optional) Condition version, `2.0`.
+- `delegated_managed_identity_resource_id` - (Optional) Delegated managed identity resource ID (cross tenant).
+- `principal_type` - (Optional) `User`, `Group` or `ServicePrincipal`.
+DESCRIPTION
+
+  validation {
+    condition     = alltrue([for k, v in var.role_assignments : v.principal_type == null || contains(["User", "Group", "ServicePrincipal"], coalesce(v.principal_type, "User"))])
+    error_message = "role_assignments[*].principal_type must be User, Group or ServicePrincipal."
+  }
+
+  validation {
+    condition     = alltrue([for k, v in var.role_assignments : v.condition_version == null || v.condition_version == "2.0"])
+    error_message = "role_assignments[*].condition_version must be 2.0."
+  }
 }
 
-variable "log_enabled" {
-  description = "Enable log categories for diagnostic settings"
-  type        = bool
-  default     = false
+variable "diagnostic_settings" {
+  type = map(object({
+    name                                     = optional(string, null)
+    log_categories                           = optional(set(string), [])
+    log_groups                               = optional(set(string), [])
+    metric_categories                        = optional(set(string), ["AllMetrics"])
+    log_analytics_destination_type           = optional(string, "Dedicated")
+    workspace_resource_id                    = optional(string, null)
+    storage_account_resource_id              = optional(string, null)
+    event_hub_authorization_rule_resource_id = optional(string, null)
+    event_hub_name                           = optional(string, null)
+    marketplace_partner_resource_id          = optional(string, null)
+  }))
+  default     = {}
+  nullable    = false
+  description = <<DESCRIPTION
+Diagnostic settings for the Static Web App, keyed by any static name. Each needs at least one destination.
+
+- `name` - (Optional) Setting name. Defaults to a name built from the key and the module name.
+- `log_categories` - (Optional) Log categories. Default `[]`.
+- `log_groups` - (Optional) Log category groups, `allLogs` or `audit`. Default `[]`, the same as the older `log_enabled = false`.
+- `metric_categories` - (Optional) Metric categories. Default `["AllMetrics"]`.
+- `log_analytics_destination_type` - (Optional) `Dedicated` (resource specific tables) or `AzureDiagnostics`. Default `Dedicated`.
+- `workspace_resource_id` - (Optional) Log Analytics workspace ID.
+- `storage_account_resource_id` - (Optional) Storage account ID.
+- `event_hub_authorization_rule_resource_id` - (Optional) Event Hub namespace authorization rule ID.
+- `event_hub_name` - (Optional) Event Hub name. Defaults to one per category when unset.
+- `marketplace_partner_resource_id` - (Optional) Marketplace partner solution ID.
+DESCRIPTION
+
+  validation {
+    condition = alltrue([for k, v in var.diagnostic_settings :
+      v.workspace_resource_id != null || v.storage_account_resource_id != null || v.event_hub_authorization_rule_resource_id != null || v.marketplace_partner_resource_id != null
+    ])
+    error_message = "Each diagnostic_settings entry needs a workspace, storage account, event hub or marketplace partner destination."
+  }
+
+  validation {
+    condition     = alltrue([for k, v in var.diagnostic_settings : contains(["Dedicated", "AzureDiagnostics"], v.log_analytics_destination_type)])
+    error_message = "diagnostic_settings[*].log_analytics_destination_type must be Dedicated or AzureDiagnostics."
+  }
+
+  validation {
+    condition     = alltrue([for k, v in var.diagnostic_settings : alltrue([for g in v.log_groups : contains(["allLogs", "audit"], g)])])
+    error_message = "diagnostic_settings[*].log_groups may contain allLogs and audit only."
+  }
 }
 
-variable "metric_enabled" {
-  description = "Enable metrics for diagnostic settings"
+variable "private_endpoints" {
+  type = map(object({
+    name                            = optional(string, null)
+    subnet_resource_id              = string
+    private_dns_zone_group_name     = optional(string, "default")
+    private_dns_zone_resource_ids   = optional(set(string), [])
+    private_service_connection_name = optional(string, null)
+    network_interface_name          = optional(string, null)
+    location                        = optional(string, null)
+    resource_group_name             = optional(string, null)
+    tags                            = optional(map(string), null)
+  }))
+  default     = {}
+  nullable    = false
+  description = <<DESCRIPTION
+Private endpoints on the Static Web App (subresource `staticSites`), keyed by any static name. Private endpoints need `sku_tier = "Standard"`.
+
+- `name` - (Optional) Endpoint name. Defaults to a name built from the key and the module name.
+- `subnet_resource_id` - (Required) Subnet for the endpoint.
+- `private_dns_zone_group_name` - (Optional) DNS zone group name. Default `default`.
+- `private_dns_zone_resource_ids` - (Optional) Private DNS zone IDs (`privatelink.<partition>.azurestaticapps.net`). Used when `private_endpoints_manage_dns_zone_group` is true.
+- `private_service_connection_name` - (Optional) Connection name. Defaults to `psc-<endpoint name>`.
+- `network_interface_name` - (Optional) Custom NIC name.
+- `location` - (Optional) Endpoint region. Defaults to `location`.
+- `resource_group_name` - (Optional) Endpoint resource group. Defaults to `resource_group_name`.
+- `tags` - (Optional) Tags. Defaults to the module tags.
+DESCRIPTION
+
+  validation {
+    condition     = length(var.private_endpoints) == 0 || var.sku_tier == "Standard"
+    error_message = "private_endpoints need sku_tier = Standard."
+  }
+}
+
+variable "private_endpoints_manage_dns_zone_group" {
   type        = bool
   default     = true
+  nullable    = false
+  description = "Whether the module manages the private DNS zone group of each private endpoint. Set false when Azure Policy manages the DNS records."
+}
+
+variable "managed_identities" {
+  type = object({
+    system_assigned            = optional(bool, false)
+    user_assigned_resource_ids = optional(set(string), [])
+  })
+  default     = {}
+  nullable    = false
+  description = <<DESCRIPTION
+Managed identities for the Static Web App. When this asks for no identity (the default), the deprecated `identity` input decides, which keeps the system assigned identity the module has always set.
+
+- `system_assigned` - (Optional) Turn on the system assigned identity. Default `false`.
+- `user_assigned_resource_ids` - (Optional) User assigned identity IDs to attach. Default `[]`.
+
+A Static Web App takes one identity type, so set either `system_assigned` or `user_assigned_resource_ids`, not both.
+DESCRIPTION
+
+  validation {
+    condition     = !(var.managed_identities.system_assigned && length(var.managed_identities.user_assigned_resource_ids) > 0)
+    error_message = "A Static Web App takes one identity type: set managed_identities.system_assigned or managed_identities.user_assigned_resource_ids, not both."
+  }
 }

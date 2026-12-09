@@ -1,49 +1,78 @@
+## Modules
+
+| Name | Source | Version |
+|------|--------|---------|
+| <a name="module_labels"></a> [labels](#module\_labels) | terraform-az-modules/tags/azurerm | 1.0.2 |
+
+## Resources
+
+| Name | Type |
+|------|------|
+| [azurerm_application_insights_api_key.read_telemetry](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/application_insights_api_key) | resource |
+| [azurerm_management_lock.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/management_lock) | resource |
+| [azurerm_monitor_diagnostic_setting.swa_diag](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/monitor_diagnostic_setting) | resource |
+| [azurerm_monitor_diagnostic_setting.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/monitor_diagnostic_setting) | resource |
+| [azurerm_private_endpoint.pep](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/private_endpoint) | resource |
+| [azurerm_private_endpoint.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/private_endpoint) | resource |
+| [azurerm_role_assignment.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
+| [azurerm_static_web_app.main](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/static_web_app) | resource |
+
 ## Inputs
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| app\_insights\_api\_key\_enable | Enable creation of Application Insights API Key | `bool` | `false` | no |
-| app\_insights\_connection\_string | Connection string of App Insights | `string` | `null` | no |
-| app\_insights\_id | ID of the existing Application Insights resource to use | `string` | `null` | no |
-| app\_insights\_instrumentation\_key | Instrumentation key of Application Insights | `string` | `null` | no |
-| app\_settings | Application settings for the Static Web App. See https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/static_web_app#app_settings | `map(string)` | `{}` | no |
-| application\_insights\_enabled | Enable Application Insights integration | `bool` | `true` | no |
-| basic\_auth | Basic authentication block for the Static Web App. `environments` must be one of `AllEnvironments` or `StagingEnvironments`. | <pre>object({<br>    password     = string<br>    environments = string<br>  })</pre> | `null` | no |
-| configuration\_file\_changes\_enabled | Whether `staticwebapp.config.json` file changes can update runtime configuration of the Static Web App. | `bool` | `true` | no |
-| custom\_name | Override default naming convention | `string` | `null` | no |
-| deployment\_mode | Specifies how the infrastructure/resource is deployed | `string` | `"terraform"` | no |
-| enable | Set to false to prevent the module from creating any resources. | `bool` | `true` | no |
-| enable\_diagnostic | Enable diagnostic settings for the Static Web App | `bool` | `false` | no |
-| enable\_private\_endpoint | Enable or disable private endpoint for the Static Web App. | `bool` | `false` | no |
-| environment | Environment (e.g. `prod`, `dev`, `staging`). | `string` | `null` | no |
-| extra\_tags | Variable to pass extra tags. | `map(string)` | `null` | no |
-| identity | Map with identity block information. | <pre>object({<br>    type         = string<br>    identity_ids = list(string)<br>  })</pre> | <pre>{<br>  "identity_ids": [],<br>  "type": "SystemAssigned"<br>}</pre> | no |
-| label\_order | The order of labels used to construct resource names or tags. If not specified, defaults to ['name', 'environment', 'location']. | `list(string)` | <pre>[<br>  "name",<br>  "environment",<br>  "location"<br>]</pre> | no |
-| location | The location/region where the Static Web App is created. Changing this forces a new resource to be created. | `string` | `null` | no |
-| log\_analytics\_workspace\_id | Log Analytics Workspace ID for diagnostic logs | `string` | `null` | no |
-| log\_enabled | Enable log categories for diagnostic settings | `bool` | `false` | no |
-| managedby | ManagedBy, eg 'terraform-az-modules'. | `string` | `"terraform-az-modules"` | no |
-| metric\_enabled | Enable metrics for diagnostic settings | `bool` | `true` | no |
-| name | Name  (e.g. `app` or `cluster`). | `string` | `null` | no |
-| preview\_environments\_enabled | Whether preview (staging) environments are enabled for the Static Web App. | `bool` | `true` | no |
-| private\_dns\_zone\_ids | List of IDs of the private DNS Zones | `list(string)` | `[]` | no |
-| private\_endpoint\_subnet\_id | Subnet ID for private endpoint | `string` | `null` | no |
-| public\_network\_access\_enabled | Whether enable public access for the Static Web App. | `bool` | `false` | no |
-| read\_permissions | Read permissions for telemetry | `list(string)` | <pre>[<br>  "aggregate",<br>  "api",<br>  "draft",<br>  "extendqueries",<br>  "search"<br>]</pre> | no |
-| repository | Terraform current module repo | `string` | `"https://github.com/terraform-az-modules/terraform-azurerm-static-web-app"` | no |
-| resource\_group\_name | A container that holds related resources for an Azure solution | `string` | `""` | no |
-| resource\_position\_prefix | Controls the placement of the resource type keyword (e.g., "vnet", "ddospp") in the resource name.<br><br>- If true, the keyword is prepended: "stapp-core-dev".<br>- If false, the keyword is appended: "core-dev-stapp".<br><br>This helps maintain naming consistency based on organizational preferences. | `bool` | `true` | no |
-| sku\_size | SKU size for the Static Web App. Possible values are `Free` and `Standard`. | `string` | `"Free"` | no |
-| sku\_tier | SKU tier for the Static Web App. Possible values are `Free` and `Standard`. | `string` | `"Free"` | no |
-| storage\_account\_id | Storage Account ID for diagnostic logs (optional) | `string` | `null` | no |
+| <a name="input_app_insights_api_key_enable"></a> [app\_insights\_api\_key\_enable](#input\_app\_insights\_api\_key\_enable) | Enable creation of Application Insights API Key | `bool` | `false` | no |
+| <a name="input_app_insights_connection_string"></a> [app\_insights\_connection\_string](#input\_app\_insights\_connection\_string) | Connection string of App Insights | `string` | `null` | no |
+| <a name="input_app_insights_id"></a> [app\_insights\_id](#input\_app\_insights\_id) | ID of the existing Application Insights resource to use | `string` | `null` | no |
+| <a name="input_app_insights_instrumentation_key"></a> [app\_insights\_instrumentation\_key](#input\_app\_insights\_instrumentation\_key) | Instrumentation key of Application Insights | `string` | `null` | no |
+| <a name="input_app_settings"></a> [app\_settings](#input\_app\_settings) | Application settings for the Static Web App. See https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/static_web_app#app_settings | `map(string)` | `{}` | no |
+| <a name="input_application_insights_enabled"></a> [application\_insights\_enabled](#input\_application\_insights\_enabled) | Enable Application Insights integration | `bool` | `true` | no |
+| <a name="input_basic_auth"></a> [basic\_auth](#input\_basic\_auth) | Basic authentication block for the Static Web App. `environments` must be one of `AllEnvironments` or `StagingEnvironments`. | <pre>object({<br/>    password     = string<br/>    environments = string<br/>  })</pre> | `null` | no |
+| <a name="input_configuration_file_changes_enabled"></a> [configuration\_file\_changes\_enabled](#input\_configuration\_file\_changes\_enabled) | Whether `staticwebapp.config.json` file changes can update runtime configuration of the Static Web App. | `bool` | `true` | no |
+| <a name="input_custom_name"></a> [custom\_name](#input\_custom\_name) | Override default naming convention | `string` | `null` | no |
+| <a name="input_deployment_mode"></a> [deployment\_mode](#input\_deployment\_mode) | Specifies how the infrastructure/resource is deployed | `string` | `"terraform"` | no |
+| <a name="input_diagnostic_settings"></a> [diagnostic\_settings](#input\_diagnostic\_settings) | Diagnostic settings for the Static Web App, keyed by any static name. Each needs at least one destination.<br/><br/>- `name` - (Optional) Setting name. Defaults to a name built from the key and the module name.<br/>- `log_categories` - (Optional) Log categories. Default `[]`.<br/>- `log_groups` - (Optional) Log category groups, `allLogs` or `audit`. Default `[]`, the same as the older `log_enabled = false`.<br/>- `metric_categories` - (Optional) Metric categories. Default `["AllMetrics"]`.<br/>- `log_analytics_destination_type` - (Optional) `Dedicated` (resource specific tables) or `AzureDiagnostics`. Default `Dedicated`.<br/>- `workspace_resource_id` - (Optional) Log Analytics workspace ID.<br/>- `storage_account_resource_id` - (Optional) Storage account ID.<br/>- `event_hub_authorization_rule_resource_id` - (Optional) Event Hub namespace authorization rule ID.<br/>- `event_hub_name` - (Optional) Event Hub name. Defaults to one per category when unset.<br/>- `marketplace_partner_resource_id` - (Optional) Marketplace partner solution ID. | <pre>map(object({<br/>    name                                     = optional(string, null)<br/>    log_categories                           = optional(set(string), [])<br/>    log_groups                               = optional(set(string), [])<br/>    metric_categories                        = optional(set(string), ["AllMetrics"])<br/>    log_analytics_destination_type           = optional(string, "Dedicated")<br/>    workspace_resource_id                    = optional(string, null)<br/>    storage_account_resource_id              = optional(string, null)<br/>    event_hub_authorization_rule_resource_id = optional(string, null)<br/>    event_hub_name                           = optional(string, null)<br/>    marketplace_partner_resource_id          = optional(string, null)<br/>  }))</pre> | `{}` | no |
+| <a name="input_enable"></a> [enable](#input\_enable) | Set to false to prevent the module from creating any resources. | `bool` | `true` | no |
+| <a name="input_enable_diagnostic"></a> [enable\_diagnostic](#input\_enable\_diagnostic) | DEPRECATED: use `diagnostic_settings`. Creates one diagnostic setting for the Static Web App that sends to `log_analytics_workspace_id` or `storage_account_id`. Removed in the next major release. | `bool` | `false` | no |
+| <a name="input_enable_private_endpoint"></a> [enable\_private\_endpoint](#input\_enable\_private\_endpoint) | DEPRECATED: use `private_endpoints`. Creates one private endpoint for the Static Web App in `private_endpoint_subnet_id`. Removed in the next major release. | `bool` | `false` | no |
+| <a name="input_environment"></a> [environment](#input\_environment) | Environment (e.g. `prod`, `dev`, `staging`). | `string` | `null` | no |
+| <a name="input_extra_tags"></a> [extra\_tags](#input\_extra\_tags) | Variable to pass extra tags. | `map(string)` | `{}` | no |
+| <a name="input_identity"></a> [identity](#input\_identity) | DEPRECATED: use `managed_identities`. Identity block of the Static Web App: `type` is `SystemAssigned` or `UserAssigned` (a Static Web App takes one type), `identity_ids` the user assigned identity IDs. Used only while `managed_identities` asks for no identity; `null` sets no identity. Removed in the next major release. | <pre>object({<br/>    type         = string<br/>    identity_ids = optional(list(string), [])<br/>  })</pre> | <pre>{<br/>  "identity_ids": [],<br/>  "type": "SystemAssigned"<br/>}</pre> | no |
+| <a name="input_label_order"></a> [label\_order](#input\_label\_order) | The order of labels used to construct resource names or tags. If not specified, defaults to ['name', 'environment', 'location']. | `list(string)` | <pre>[<br/>  "name",<br/>  "environment",<br/>  "location"<br/>]</pre> | no |
+| <a name="input_location"></a> [location](#input\_location) | The location/region where the Static Web App is created. Changing this forces a new resource to be created. | `string` | `null` | no |
+| <a name="input_lock"></a> [lock](#input\_lock) | Management lock on the Static Web App. Default `null` (no lock).<br/><br/>- `kind` - (Required) `CanNotDelete` or `ReadOnly`.<br/>- `name` - (Optional) Lock name. Defaults to `lock-<kind>`. | <pre>object({<br/>    kind = string<br/>    name = optional(string, null)<br/>  })</pre> | `null` | no |
+| <a name="input_log_analytics_workspace_id"></a> [log\_analytics\_workspace\_id](#input\_log\_analytics\_workspace\_id) | DEPRECATED: use `diagnostic_settings[*].workspace_resource_id`. Log Analytics workspace for the setting created by `enable_diagnostic`. Removed in the next major release. | `string` | `null` | no |
+| <a name="input_log_enabled"></a> [log\_enabled](#input\_log\_enabled) | DEPRECATED: use `diagnostic_settings[*].log_groups`. Sends the `allLogs` group in the setting created by `enable_diagnostic`. Removed in the next major release. | `bool` | `false` | no |
+| <a name="input_managed_identities"></a> [managed\_identities](#input\_managed\_identities) | Managed identities for the Static Web App. When this asks for no identity (the default), the deprecated `identity` input decides, which keeps the system assigned identity the module has always set.<br/><br/>- `system_assigned` - (Optional) Turn on the system assigned identity. Default `false`.<br/>- `user_assigned_resource_ids` - (Optional) User assigned identity IDs to attach. Default `[]`.<br/><br/>A Static Web App takes one identity type, so set either `system_assigned` or `user_assigned_resource_ids`, not both. | <pre>object({<br/>    system_assigned            = optional(bool, false)<br/>    user_assigned_resource_ids = optional(set(string), [])<br/>  })</pre> | `{}` | no |
+| <a name="input_managedby"></a> [managedby](#input\_managedby) | ManagedBy, eg 'terraform-az-modules'. | `string` | `"terraform-az-modules"` | no |
+| <a name="input_metric_enabled"></a> [metric\_enabled](#input\_metric\_enabled) | DEPRECATED: use `diagnostic_settings[*].metric_categories`. Sends `AllMetrics` in the setting created by `enable_diagnostic`. Removed in the next major release. | `bool` | `true` | no |
+| <a name="input_name"></a> [name](#input\_name) | Name  (e.g. `app` or `cluster`). | `string` | `null` | no |
+| <a name="input_preview_environments_enabled"></a> [preview\_environments\_enabled](#input\_preview\_environments\_enabled) | Whether preview (staging) environments are enabled for the Static Web App. | `bool` | `true` | no |
+| <a name="input_private_dns_zone_ids"></a> [private\_dns\_zone\_ids](#input\_private\_dns\_zone\_ids) | DEPRECATED: use `private_endpoints[*].private_dns_zone_resource_ids`. Private DNS zone IDs for the private endpoint created by `enable_private_endpoint`. Removed in the next major release. | `list(string)` | `[]` | no |
+| <a name="input_private_endpoint_subnet_id"></a> [private\_endpoint\_subnet\_id](#input\_private\_endpoint\_subnet\_id) | DEPRECATED: use `private_endpoints[*].subnet_resource_id`. Subnet ID for the private endpoint created by `enable_private_endpoint`. Removed in the next major release. | `string` | `null` | no |
+| <a name="input_private_endpoints"></a> [private\_endpoints](#input\_private\_endpoints) | Private endpoints on the Static Web App (subresource `staticSites`), keyed by any static name. Private endpoints need `sku_tier = "Standard"`.<br/><br/>- `name` - (Optional) Endpoint name. Defaults to a name built from the key and the module name.<br/>- `subnet_resource_id` - (Required) Subnet for the endpoint.<br/>- `private_dns_zone_group_name` - (Optional) DNS zone group name. Default `default`.<br/>- `private_dns_zone_resource_ids` - (Optional) Private DNS zone IDs (`privatelink.<partition>.azurestaticapps.net`). Used when `private_endpoints_manage_dns_zone_group` is true.<br/>- `private_service_connection_name` - (Optional) Connection name. Defaults to `psc-<endpoint name>`.<br/>- `network_interface_name` - (Optional) Custom NIC name.<br/>- `location` - (Optional) Endpoint region. Defaults to `location`.<br/>- `resource_group_name` - (Optional) Endpoint resource group. Defaults to `resource_group_name`.<br/>- `tags` - (Optional) Tags. Defaults to the module tags. | <pre>map(object({<br/>    name                            = optional(string, null)<br/>    subnet_resource_id              = string<br/>    private_dns_zone_group_name     = optional(string, "default")<br/>    private_dns_zone_resource_ids   = optional(set(string), [])<br/>    private_service_connection_name = optional(string, null)<br/>    network_interface_name          = optional(string, null)<br/>    location                        = optional(string, null)<br/>    resource_group_name             = optional(string, null)<br/>    tags                            = optional(map(string), null)<br/>  }))</pre> | `{}` | no |
+| <a name="input_private_endpoints_manage_dns_zone_group"></a> [private\_endpoints\_manage\_dns\_zone\_group](#input\_private\_endpoints\_manage\_dns\_zone\_group) | Whether the module manages the private DNS zone group of each private endpoint. Set false when Azure Policy manages the DNS records. | `bool` | `true` | no |
+| <a name="input_public_network_access_enabled"></a> [public\_network\_access\_enabled](#input\_public\_network\_access\_enabled) | Whether enable public access for the Static Web App. | `bool` | `false` | no |
+| <a name="input_read_permissions"></a> [read\_permissions](#input\_read\_permissions) | Read permissions for telemetry | `list(string)` | <pre>[<br/>  "aggregate",<br/>  "api",<br/>  "draft",<br/>  "extendqueries",<br/>  "search"<br/>]</pre> | no |
+| <a name="input_repository"></a> [repository](#input\_repository) | Terraform current module repo | `string` | `"https://github.com/terraform-az-modules/terraform-azurerm-static-web-app"` | no |
+| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | A container that holds related resources for an Azure solution | `string` | `""` | no |
+| <a name="input_resource_position_prefix"></a> [resource\_position\_prefix](#input\_resource\_position\_prefix) | Controls the placement of the resource type keyword (e.g., "vnet", "ddospp") in the resource name.<br/><br/>- If true, the keyword is prepended: "stapp-core-dev".<br/>- If false, the keyword is appended: "core-dev-stapp".<br/><br/>This helps maintain naming consistency based on organizational preferences. | `bool` | `true` | no |
+| <a name="input_role_assignments"></a> [role\_assignments](#input\_role\_assignments) | Azure RBAC role assignments on the Static Web App, keyed by any static name.<br/><br/>- `role_definition_id_or_name` - (Required) Role definition ID (`/providers/Microsoft.Authorization/roleDefinitions/...`) or built-in role name, e.g. `Reader`.<br/>- `principal_id` - (Required) Object ID of the user, group or service principal.<br/>- `description` - (Optional) Description of the assignment.<br/>- `skip_service_principal_aad_check` - (Optional) Skip the Entra ID check for a new service principal. Default `false`.<br/>- `condition` - (Optional) ABAC condition.<br/>- `condition_version` - (Optional) Condition version, `2.0`.<br/>- `delegated_managed_identity_resource_id` - (Optional) Delegated managed identity resource ID (cross tenant).<br/>- `principal_type` - (Optional) `User`, `Group` or `ServicePrincipal`. | <pre>map(object({<br/>    role_definition_id_or_name             = string<br/>    principal_id                           = string<br/>    description                            = optional(string, null)<br/>    skip_service_principal_aad_check       = optional(bool, false)<br/>    condition                              = optional(string, null)<br/>    condition_version                      = optional(string, null)<br/>    delegated_managed_identity_resource_id = optional(string, null)<br/>    principal_type                         = optional(string, null)<br/>  }))</pre> | `{}` | no |
+| <a name="input_sku_size"></a> [sku\_size](#input\_sku\_size) | SKU size for the Static Web App. Possible values are `Free` and `Standard`. | `string` | `"Free"` | no |
+| <a name="input_sku_tier"></a> [sku\_tier](#input\_sku\_tier) | SKU tier for the Static Web App. Possible values are `Free` and `Standard`. | `string` | `"Free"` | no |
+| <a name="input_storage_account_id"></a> [storage\_account\_id](#input\_storage\_account\_id) | DEPRECATED: use `diagnostic_settings[*].storage_account_resource_id`. Storage account for the setting created by `enable_diagnostic`. Removed in the next major release. | `string` | `null` | no |
 
 ## Outputs
 
 | Name | Description |
 |------|-------------|
-| static\_web\_app\_api\_key | The API key of the Static Web App used by deployment automation. Sensitive. |
-| static\_web\_app\_default\_host\_name | The default host name associated with the Static Web App |
-| static\_web\_app\_id | Id of the Static Web App |
-| static\_web\_app\_identity | Managed identity info for the Static Web App (empty if not created) |
-| static\_web\_app\_name | Name of the Static Web App |
-
+| <a name="output_app_insights_api_key"></a> [app\_insights\_api\_key](#output\_app\_insights\_api\_key) | The read API key created when `app_insights_api_key_enable` is true, or null. Sensitive. |
+| <a name="output_name"></a> [name](#output\_name) | The name of the Static Web App, or null when the module is disabled. |
+| <a name="output_private_endpoints"></a> [private\_endpoints](#output\_private\_endpoints) | The private endpoints created from `private_endpoints`, keyed like the input. |
+| <a name="output_resource"></a> [resource](#output\_resource) | The whole Static Web App object. Sensitive because it holds `api_key`, `basic_auth` and `app_settings`. |
+| <a name="output_resource_id"></a> [resource\_id](#output\_resource\_id) | The ID of the Static Web App, or null when the module is disabled. |
+| <a name="output_static_web_app_api_key"></a> [static\_web\_app\_api\_key](#output\_static\_web\_app\_api\_key) | The API key of the Static Web App used by deployment automation. Sensitive. |
+| <a name="output_static_web_app_default_host_name"></a> [static\_web\_app\_default\_host\_name](#output\_static\_web\_app\_default\_host\_name) | The default host name associated with the Static Web App |
+| <a name="output_static_web_app_id"></a> [static\_web\_app\_id](#output\_static\_web\_app\_id) | Id of the Static Web App |
+| <a name="output_static_web_app_identity"></a> [static\_web\_app\_identity](#output\_static\_web\_app\_identity) | Managed identity info for the Static Web App (empty if not created) |
+| <a name="output_static_web_app_name"></a> [static\_web\_app\_name](#output\_static\_web\_app\_name) | Name of the Static Web App |

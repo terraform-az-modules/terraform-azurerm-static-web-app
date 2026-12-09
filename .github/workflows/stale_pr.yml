@@ -5,6 +5,10 @@ on:
     - cron: '0 0 * * 5'  # Runs every Friday midnight
   workflow_dispatch:
 
+permissions:
+  issues: write
+  pull-requests: write
+
 jobs:
   call-shared-stale:
     uses: clouddrove/github-shared-workflows/.github/workflows/pr-stale.yml@v2

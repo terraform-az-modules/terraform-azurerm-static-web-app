@@ -15,3 +15,8 @@ output "static_web_app_default_host_name" {
   description = "Default host name of the Static Web App"
   value       = module.static-web-app.static_web_app_default_host_name
 }
+
+output "resource_id" {
+  description = "ID of the Static Web App"
+  value       = module.static-web-app.resource_id
+}
